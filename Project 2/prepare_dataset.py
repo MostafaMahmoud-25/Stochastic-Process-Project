@@ -90,16 +90,12 @@ T = len(O)
 print("Sequence length:", T)
 print("First 10 encoded observations:", O[:10])
 
-
-
 # 2. Define the HMM dimensions
 N = 3 # hidden states
 M = 3 # observbale states
 
 state_names = ["State 0", "State 1", "State 2"]
 symbol_names = ["Low", "Medium", "High"]
-
-
 
 
 # 3. Initialize P, E, and pi
@@ -118,7 +114,6 @@ E = np.array([
 ], dtype=float)
 
 pi = np.array([0.50, 0.30, 0.20], dtype=float)
-
 
 
 # 4. Validate the initial parameters
