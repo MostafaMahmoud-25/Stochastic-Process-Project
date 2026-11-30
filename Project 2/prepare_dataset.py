@@ -73,7 +73,7 @@ print("\nSaved", len(obs), "rows to:", OUTPUT_FILE)
 #=====================================#
 
 # read observation file 
-data = pd.read_csv(r"C:\Users\iso\Downloads\observations.csv")
+data = pd.read_csv(r"C:\Users\Ziad Asfor\Documents\Stochastic-Process-Project\Project 2\observations.csv")
 
 observations = data["symbol"].values
 
@@ -236,3 +236,83 @@ print("\nAlpha and Beta consistency check:")
 gamma_check = alpha * beta
 
 print(gamma_check[:5].sum(axis=1))
+
+
+# 10. Computing Xi, probability of being in state i at time t & state j at time t+1
+
+def compute_xi(O, P, E, alpha, beta, scaling_factors):
+    T = len(O)
+    N = P.shape[0]
+
+    xi = np.zeros((T - 1, N, N))
+
+    for t in range(T - 1):
+        xi[t] = (alpha[t][:, None] * P * (E[:, O[t + 1]] * beta[t + 1])[None, :])
+        xi[t] /= scaling_factors[t + 1]
+
+    return xi
+
+# 11. Re-estimation formulas
+
+def re_estimate(O, gamma, xi, N, M):
+    # New initial distribution: gamma at the first time step
+    pi_new = gamma[0].copy()
+
+    # New transition matrix
+
+    P_new = xi.sum(axis=0) / gamma[:-1].sum(axis=0)[:, None]
+
+    # New emission matrix
+
+    E_new = np.zeros((N, M))
+    for k in range(M):
+        E_new[:, k] = gamma[O == k].sum(axis=0)
+    E_new /= gamma.sum(axis=0)[:, None]
+
+    return pi_new, P_new, E_new
+
+# 12. Implementing Baum-Welch algorithm
+
+def baum_welch(O, P_start, E_start, pi_start, max_iter=500, tol=1e-6):
+    N = P_start.shape[0]
+    M = E_start.shape[1]
+
+    P_cur = P_start.copy()
+    E_cur = E_start.copy()
+    pi_cur = pi_start.copy()
+
+    log_likelihood_history = []
+
+    for iteration in range(1, max_iter + 1):
+
+        # E-step
+        alpha, scaling_factors, log_likelihood = forward(O, P_cur, E_cur, pi_cur)
+        beta = backward(O, P_cur, E_cur, scaling_factors)
+
+        gamma = alpha * beta
+        xi = compute_xi(O, P_cur, E_cur, alpha, beta, scaling_factors)
+
+        # M-step
+
+        pi_cur, P_cur, E_cur, = re_estimate(O, gamma, xi, N, M)
+
+        log_likelihood_history.append(log_likelihood)
+
+        if iteration == 1 or iteration % 10 == 0:
+            print(f"iteration {iteration:4d} log-likelihood = {log_likelihood:.6f}")
+
+        # Simple stop rule 
+        if iteration > 1 and abs(log_likelihood_history[-1] - log_likelihood_history[-2]) < tol:
+            print(f"stopped at iteration {iteration}")
+            break
+
+    return P_cur, E_cur, pi_cur, log_likelihood_history
+
+# 13. Checking / Testing the algorithm
+
+P_learned, E_learned, pi_learned, ll_history = baum_welch(O, P, E, pi)
+
+print("\nLearned P:\n", P_learned)
+print("Learned E:\n", E_learned)
+print("Learned pi:", pi_learned)
+print("Final log-likelihood:", ll_history[-1])
