@@ -39,6 +39,8 @@ Models a student's unobservable weekly study state (**Focused**, **Distracted**,
 ## Project 2: Learning HMM Parameters (Baum-Welch)
 Estimates HMM parameters $(P, E, \pi)$ purely from unlabeled observation sequences using a from-scratch Python implementation of the **Baum-Welch (EM) algorithm**.
 
+The integrated analysis is in `Project 2/baum_welch_analysis.py`, and the full written report is `Project 2/Project_2_Report.md`. Run it from the repository root with `python "Project 2/baum_welch_analysis.py"`; generated tables, likelihood plots, and Viterbi output are written to `Project 2/results/`.
+
 * **R1 – R3:** Dataset preprocessing, discretization, model design, and parameter initialization.
 * **R4 – R5:** Forward-Backward ($\alpha, \beta$), $\gamma$ and $\xi$ calculations, re-estimation loop, and log-likelihood convergence plots.
 * **R6 – R8:** Multi-initialization comparison (local maxima analysis), `hmmlearn` benchmark comparison, and Viterbi decoding.
