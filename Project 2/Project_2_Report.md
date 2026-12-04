@@ -35,7 +35,7 @@ These are post-training interpretations of the emission probabilities, not groun
 
 Rows of transition matrix **P** and emission matrix **E** are probability distributions; **π** is the initial-state distribution. The implementation creates reproducible random initial parameters with NumPy: each P and E row is sampled from positive uniform values and normalized to sum to one, while π is sampled from a symmetric Dirichlet distribution. We use seeds 7 and 29 as two independent initializations. The initial parameters for seed 7 are:
 
-\[
+$$
 P^{(0)}=\begin{bmatrix}
 0.2871&0.3764&0.3365\\
 0.2211&0.2560&0.5228\\
@@ -47,7 +47,7 @@ E^{(0)}=\begin{bmatrix}
 0.2599&0.4029&0.3372
 \end{bmatrix},\quad
 \pi^{(0)}=(0.7436,0.1740,0.0824).
-\]
+$$
 
 The columns of E are ordered Low, Medium, High; the rows of P and E are ordered S1, S2, S3. Seed 29's complete initial matrices are recorded in `results/summary.json` so the run is reproducible and auditable. All initial matrix rows and π sum to 1.
 
@@ -55,31 +55,31 @@ The columns of E are ordered Low, Medium, High; the rows of P and E are ordered 
 
 The implementation is in `baum_welch_analysis.py`. It is our own categorical-HMM Baum–Welch implementation; it does not use `hmmlearn` to train the reported parameters.
 
-For an observation sequence \(O=(o_1,\ldots,o_T)\), the scaled forward recursion is
+For an observation sequence $O=(o_1,\ldots,o_T)$, the scaled forward recursion is
 
-\[
+$$
 \alpha_1(i)=\pi_iE_{i,o_1},\quad c_1=\sum_i\alpha_1(i),\quad \hat\alpha_1(i)=\alpha_1(i)/c_1,
-\]
-\[
+$$
+$$
 \alpha_t(j)=\left(\sum_i\hat\alpha_{t-1}(i)P_{ij}\right)E_{j,o_t},\quad
 c_t=\sum_j\alpha_t(j),\quad \hat\alpha_t(j)=\alpha_t(j)/c_t.
-\]
+$$
 
-The log-likelihood is \(\log P(O\mid\lambda)=\sum_t\log c_t\). The backward values are scaled by the corresponding next-time scale. We compute the posterior state probabilities \(\gamma_t(i)\) from the normalized product of forward and backward values, and transition posteriors \(\xi_t(i,j)\) from the normalized joint forward-transition-emission-backward product.
+The log-likelihood is $\log P(O\mid\lambda)=\sum_t\log c_t$. The backward values are scaled by the corresponding next-time scale. We compute the posterior state probabilities $\gamma_t(i)$ from the normalized product of forward and backward values, and transition posteriors $\xi_t(i,j)$ from the normalized joint forward-transition-emission-backward product.
 
 The re-estimation step uses
 
-\[
+$$
 \pi_i^{new}=\gamma_1(i),\quad
 P_{ij}^{new}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)},\quad
 E_{ik}^{new}=\frac{\sum_{t:o_t=k}\gamma_t(i)}{\sum_{t=1}^{T}\gamma_t(i)}.
-\]
+$$
 
 Scaling prevents the long sequence probabilities from underflowing. The implementation calculates transition sufficient statistics in a vectorized form and normalizes each updated row.
 
 ## 6. Convergence and initialization comparison (R5 and R7)
 
-We stop when the absolute change in log-likelihood between consecutive iterations is less than \(10^{-5}\), or when 100 iterations have been reached. The log-likelihood histories and plotted convergence curves are saved under `results/`.
+We stop when the absolute change in log-likelihood between consecutive iterations is less than $10^{-5}$, or when 100 iterations have been reached. The log-likelihood histories and plotted convergence curves are saved under `results/`.
 
 | Random seed | Iterations | Final log-likelihood | Stopping outcome |
 |---:|---:|---:|---|
@@ -112,9 +112,9 @@ The selected model is the seed 7 run, which has the slightly higher final likeli
 | S2 | 0.0734 | 0.8936 | 0.0330 | Medium |
 | S3 | 0.0000 | 0.0595 | 0.9405 | High |
 
-\[
+$$
 \pi=(0.0000,\;1.0000,\;0.0000)\quad\text{(rounded)}.
-\]
+$$
 
 The diagonal transition probabilities are high, suggesting that each inferred regime tends to persist from one 10-minute interval to the next. S1 has the largest self-transition probability (0.9440). The learned initial distribution puts nearly all probability on S2 for the beginning of this single sequence. Very small probabilities in the printed matrices are rounded; full precision is in `results/summary.json`.
 
