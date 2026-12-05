@@ -183,31 +183,6 @@ Full details, formulas and discussion: [`Project 2/Project_2_Report.md`](Project
 
 ---
 
-## Team
-
-Each project is delivered separately by its own team of 5 students, as required.
-
-### Project 1
-
-| Student | Name | ID | Requirements |
-|:--|:--|:--|:--|
-| 1 | Mostafa Ashraf ELShrief | 2401248097 | R1 + R2 — problem & model, Markov justification, matrix P, diagram |
-| 2 | Mostafa Mahmoud Mohamadeen | 2401244790 | R3 + R4 — n-step behavior, steady state |
-| 3 | Ahmed Hassan Mohamed Hassan | 2401247856 | R5 — absorption analysis |
-| 4 | Ahmed Mohamed Said Ali | 2401244297 | R6 + R7 — HMM parameters, Forward algorithm |
-| 5 | Ziad Reda Ahmed Salama | 2401246225 | R8 + integration — Viterbi, final report |
-
-### Project 2
-
-| Student | Name | ID | Requirements |
-|:--|:--|:--|:--|
-| 6 | _TBD_ | _TBD_ | R1 + R2 — dataset, preprocessing, choice of N |
-| 7 | _TBD_ | _TBD_ | R3 + R4 (part 1) — initialization, scaled Forward–Backward |
-| 8 | _TBD_ | _TBD_ | R4 (part 2) — γ, ξ, re-estimation, full Baum–Welch loop |
-| 9 | _TBD_ | _TBD_ | R5 + R7 — convergence plots, multi-initialization comparison |
-| 10 | _TBD_ | _TBD_ | R6 + R8 + integration — interpretation, Viterbi, final report |
-
----
 
 ## Acknowledgements
 
